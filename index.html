@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#5865f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="W_ Conv" />
+  <title>W_ Converter</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #1e1f22;
+      --surface:   #2b2d31;
+      --surface2:  #313338;
+      --border:    #3d3f45;
+      --blurple:   #5865f2;
+      --blurple-h: #4752c4;
+      --green:     #23a559;
+      --text:      #dbdee1;
+      --muted:     #80848e;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-disp: 'Syne', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100dvh;
+      padding: 24px 16px 40px;
+      gap: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-top: 12px;
+    }
+
+    header h1 {
+      font-family: var(--font-disp);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    header h1 span {
+      color: var(--blurple);
+    }
+
+    header p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-label {
+      padding: 10px 14px 6px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    textarea, .output-box {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--text);
+      padding: 8px 14px 14px;
+      line-height: 1.6;
+    }
+
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .output-box {
+      min-height: 80px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #fff;
+    }
+
+    .output-box.empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 14px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+    }
+
+    .char-count {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* ── buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.03em;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-clear:hover { background: var(--surface2); color: var(--text); }
+
+    .btn-copy {
+      background: var(--blurple);
+      color: #fff;
+    }
+
+    .btn-copy:hover { background: var(--blurple-h); }
+
+    .btn-copy.success {
+      background: var(--green);
+      pointer-events: none;
+    }
+
+    /* ── reference cheatsheet ── */
+    .cheat {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .cheat summary {
+      cursor: pointer;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 2px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .cheat summary::before {
+      content: '▶';
+      font-size: 0.55rem;
+      transition: transform 0.15s;
+    }
+
+    .cheat[open] summary::before { transform: rotate(90deg); }
+
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 6px;
+      padding: 10px 0;
+    }
+
+    .cheat-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.65rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cheat-item .ch { color: var(--text); font-weight: 700; }
+    .cheat-item .em { color: var(--blurple); }
+
+    /* offline badge */
+    #offline-badge {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f0b232;
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 99px;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span>W_</span> Converter</h1>
+    <p>text → Discord emoji format</p>
+  </header>
+
+  <!-- Input -->
+  <div class="card" style="max-width:480px;width:100%">
+    <div class="card-label">Input</div>
+    <textarea id="input" rows="3" placeholder="Type something like: ICE COLD"></textarea>
+    <div class="card-footer">
+      <span class="char-count" id="char-count">0 chars</span>
+      <button class="btn btn-clear" onclick="clearAll()">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="card" style="max-width:480px;width:100%">
+    <div class="card-label">Output</div>
+    <div class="output-box empty" id="output">your result will appear here</div>
+    <div class="divider"></div>
+    <div class="card-footer">
+      <span class="char-count" id="out-count">—</span>
+      <button class="btn btn-copy" id="copy-btn" onclick="copyOutput()">⎘ Copy</button>
+    </div>
+  </div>
+
+  <!-- Cheatsheet -->
+  <details class="cheat">
+    <summary>Character reference</summary>
+    <div class="cheat-grid" id="cheat-grid"></div>
+  </details>
+
+  <div id="offline-badge">● OFFLINE</div>
+
+  <script>
+    const CHAR_MAP = {
+      A:':W_A:', B:':W_B:', C:':W_C:', D:':W_D:', E:':W_E:',
+      F:':W_F:', G:':W_G:', H:':W_H:', I:':W_I:', J:':W_J:',
+      K:':W_K:', L:':W_L:', M:':W_M:', N:':W_N:', O:':W_O:',
+      P:':W_P:', Q:':W_Q:', R:':W_R:', S:':W_S:', T:':W_T:',
+      U:':W_U:', V:':W_V:', W:':W_W:', X:':W_X:', Y:':W_Y:',
+      Z:':W_Z:', '!':':W_EX:', '?':':W_QUES:', '-':':W_DOT:',
+    };
+
+    function convert(text) {
+      const tokens = [':W_MARK1:'];
+      for (const ch of text.toUpperCase()) {
+        if (CHAR_MAP[ch]) tokens.push(CHAR_MAP[ch]);
+        else if (ch === ' ') tokens.push('     ');
+      }
+      tokens.push(':W_MARK2:');
+      // join with space, but don't add spaces around the 5-space gap
+      let result = '';
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (t === '     ') {
+          result += '     ';
+        } else {
+          if (i > 0 && tokens[i-1] !== '     ') result += ' ';
+          result += t;
+        }
+      }
+      return result;
+    }
+
+    const inputEl   = document.getElementById('input');
+    const outputEl  = document.getElementById('output');
+    const charCount = document.getElementById('char-count');
+    const outCount  = document.getElementById('out-count');
+    const copyBtn   = document.getElementById('copy-btn');
+
+    let lastResult = '';
+
+    inputEl.addEventListener('input', () => {
+      const val = inputEl.value;
+      charCount.textContent = `${val.length} char${val.length !== 1 ? 's' : ''}`;
+      if (val.trim() === '') {
+        outputEl.textContent = 'your result will appear here';
+        outputEl.classList.add('empty');
+        outCount.textContent = '—';
+        lastResult = '';
+      } else {
+        lastResult = convert(val);
+        outputEl.textContent = lastResult;
+        outputEl.classList.remove('empty');
+        outCount.textContent = `${lastResult.length} chars`;
+      }
+    });
+
+    function clearAll() {
+      inputEl.value = '';
+      inputEl.dispatchEvent(new Event('input'));
+      inputEl.focus();
+    }
+
+    async function copyOutput() {
+      if (!lastResult) return;
+      try {
+        await navigator.clipboard.writeText(lastResult);
+        copyBtn.textContent = '✓ Copied!';
+        copyBtn.classList.add('success');
+        setTimeout(() => {
+          copyBtn.textContent = '⎘ Copy';
+          copyBtn.classList.remove('success');
+        }, 1800);
+      } catch {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = lastResult;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+
+    // Build cheatsheet
+    const grid = document.getElementById('cheat-grid');
+    const specials = { '!': ':W_EX:', '?': ':W_QUES:', '-': ':W_DOT:', '"…"': ':W_MARK1: … :W_MARK2:' };
+    Object.entries(CHAR_MAP).forEach(([ch, em]) => {
+      const div = document.createElement('div');
+      div.className = 'cheat-item';
+      div.innerHTML = `<span class="ch">${ch}</span><span class="em">${em}</span>`;
+      grid.appendChild(div);
+    });
+
+    // PWA service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    // Offline detection
+    const badge = document.getElementById('offline-badge');
+    function updateOnline() { badge.style.display = navigator.onLine ? 'none' : 'block'; }
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
+    updateOnline();
+  </script>
+</body>
+</html>

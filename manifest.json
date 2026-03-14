@@ -1,0 +1,17 @@
+{
+  "name": "W_ Converter",
+  "short_name": "W_Conv",
+  "description": "Convert text to W_ emoji format",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1e1f22",
+  "theme_color": "#5865f2",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
